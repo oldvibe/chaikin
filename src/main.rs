@@ -1,82 +1,119 @@
 use macroquad::prelude::*;
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 struct Point {
     x: f32,
     y: f32,
 }
 
 impl Point {
-    fn new(x: f32, y: f32) -> Self {
-        Self { x, y }
+    pub fn new(x: f32, y: f32) -> Point {
+        Point { x, y }
     }
 }
 
-#[macroquad::main("Chaikin")]
+#[macroquad::main("chaikin")]
 async fn main() {
-    let mut raw_points: Vec<(f32, f32)> = Vec::new();
-    let mut is_line = false;
-    let mut is_err = false;
-    let mut clear = false;
-    let mut begindraw = false;
-
-    let mut steps = 0;
+    let mut points: Vec<Point> = Vec::new();
     let mut etaps: Vec<Vec<Point>> = Vec::new();
+    let mut is_line= false;
+    let mut animate = false;
+    let mut is_pressed = false;
+    let mut index = 0;
+    let mut err = false;
+    let mut steps = 0;
 
     loop {
-        clear_background(BLACK);
-
-        if is_mouse_button_pressed(MouseButton::Left) {
-            let (mx, my) = mouse_position();
-            raw_points.push((mx, my));
-        }
-
-        if is_key_pressed(KeyCode::C) {
-            clear = true;
-            is_line = false;
-            begindraw = false;
-            is_err = false;
-            
+        if steps == 210 {
+            steps = 0;
         }
 
         if is_key_pressed(KeyCode::Escape) {
             break;
         }
 
+        if is_key_pressed(KeyCode::C) {
+            points.clear();
+            is_line= false;
+            animate = false;
+            err = false;
+            steps = 0;
+        }
+
         if is_key_pressed(KeyCode::Enter) {
-            if raw_points.len() > 2{
-                let converted_points: Vec<Point> = raw_points
-                    .iter()
-                    .map(|&(x, y)| Point::new(x, y))
-                    .collect();
-
-                etaps.clear();
-                etaps.push(converted_points.clone());
-
-                let mut current = converted_points;
-                for _ in 0..4 {
-                    current = chaikin(current);
-                    etaps.push(current.clone());
-                }
-                steps = 0;
-                begindraw = true;
-                is_line = false;
-            } else if raw_points.len() == 2 {
-                is_line = true;
-            } else {
-                is_err = true;
+            if points.len() > 2 {
+                etaps = chaikin(points.clone());
+                animate = true;
+            } else if points.len() == 2 {
+                is_line= true;
+            } else if points.len() < 2 {
+                err = true;
             }
         }
-
-        if is_line {
-            let (x1, y1) = raw_points[0];
-            let (x2, y2) = raw_points[1];
-            draw_line(x1, y1, x2, y2, 2.0, BLUE);
-           // is_line = false;
+        if is_mouse_button_pressed(MouseButton::Left) {
+            let coords = mouse_position();
+            println!("{:?}", coords);
+            if !animate && !is_line{
+                let coords = mouse_position();
+                points.push(Point::new(coords.0, coords.1));
+                err = false;
+            }
+        }
+        if is_mouse_button_down(MouseButton::Left) {
+            if is_line|| animate {
+                for p in points.clone() {
+                    if
+                        mouse_position().0 >= p.x - 10.0 &&
+                        mouse_position().0 <= p.x + 10.0 &&
+                        mouse_position().1 >= p.y - 10.0 &&
+                        mouse_position().1 <= p.y + 10.0
+                    {
+                        is_pressed = true;
+                    }
+                    if is_pressed {
+                        if index < points.len() {
+                            points[index] = Point::new(mouse_position().0, mouse_position().1);
+                        }
+                        etaps = chaikin(points.clone());
+                    } else {
+                        index += 1;
+                    }
+                }
+            }
+        } else if is_mouse_button_released(MouseButton::Left) {
+            is_pressed = false;
+            index = 0;
         }
 
-        if is_err {
-            let s = "You must draw at least two points!";
+        if is_line{
+            let x1 = points[0].x;
+            let y1 = points[0].y;
+            let x2 = points[1].x;
+            let y2 = points[1].y;
+            draw_line(x1, y1, x2, y2, 2.0, BLUE);
+        }
+        draw_text(&format!("Steps: {:?}", steps / 30 + 1), 3.0, 596.0, 30.0, RED);
+        if animate {
+            let points = etaps[steps / 30].clone();
+
+            for i in 0..points.len() - 1 {
+                let x1 = points[i].x;
+                let y1 = points[i].y;
+                let x2 = points[i + 1].x;
+                let y2 = points[i + 1].y;
+                draw_line(x1, y1, x2, y2, 2.0, WHITE);
+            }
+
+            steps += 1;
+        }
+
+        for point in &points {
+            draw_circle(point.x, point.y, 3.0, WHITE);
+            draw_circle(point.x, point.y, 2.0, BLACK);
+        }
+
+        if err {
+            let s = "you must draw at least two points!";
             draw_text(
                 s,
                 screen_width() - (s.len() as f32) * 13.0,
@@ -84,34 +121,6 @@ async fn main() {
                 30.0,
                 RED
             );
-        }
-
-        if clear {
-            raw_points.clear();
-            is_err = false;
-            clear = false;
-            begindraw = false;
-            etaps.clear();
-            steps = 0;
-        }
-
-        if begindraw && !etaps.is_empty() {
-            let index = steps / 40;
-            let index = index.min(etaps.len() - 1);
-            let points = &etaps[index];
-
-            for i in 0..points.len() - 1 {
-                let p1 = points[i];
-                let p2 = points[i + 1];
-                draw_line(p1.x, p1.y, p2.x, p2.y, 2.0, BLUE);
-            }
-
-            steps += 1;
-        }
-
-        for &(x, y) in &raw_points {
-            draw_circle(x, y, 3.0, GRAY);
-            draw_circle(x, y, 1.0, BLACK);
         }
 
         draw_text("Click Esc to quit.", 20.0, 20.0, 20.0, YELLOW);
@@ -123,13 +132,26 @@ async fn main() {
     }
 }
 
-fn chaikin(chaikin_points: Vec<Point>) -> Vec<Point> {
-    let length = chaikin_points.len();
-    if length < 2 {
-        return chaikin_points;
+fn chaikin(default_points: Vec<Point>) -> Vec<Vec<Point>> {
+    let mut etaps: Vec<Vec<Point>> = vec![];
+    etaps.push(default_points.clone());
+
+    let mut prev_points: Vec<Point> = default_points;
+
+    for _ in 1..=6 {
+        prev_points = sub_chaikin(prev_points);
+        etaps.push(prev_points.clone());
     }
 
-    let mut new_points = vec![chaikin_points[0]];
+    etaps
+}
+
+fn sub_chaikin(chaikin_points: Vec<Point>) -> Vec<Point> {
+    let length = chaikin_points.len();
+    let start_point = chaikin_points[0];
+    let end_point = chaikin_points[length - 1];
+
+    let mut new_points = vec![start_point];
 
     for i in 0..length - 1 {
         let current = chaikin_points[i];
@@ -144,6 +166,7 @@ fn chaikin(chaikin_points: Vec<Point>) -> Vec<Point> {
         new_points.push(new_2);
     }
 
-    new_points.push(chaikin_points[length - 1]);
+    new_points.push(end_point);
+
     new_points
 }
