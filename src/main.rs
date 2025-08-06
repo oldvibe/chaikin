@@ -33,6 +33,10 @@ async fn main() {
 
         if is_key_pressed(KeyCode::C) {
             clear = true;
+            is_line = false;
+            begindraw = false;
+            is_err = false;
+            
         }
 
         if is_key_pressed(KeyCode::Escape) {
@@ -40,7 +44,7 @@ async fn main() {
         }
 
         if is_key_pressed(KeyCode::Enter) {
-            if raw_points.len() > 2 {
+            if raw_points.len() > 2{
                 let converted_points: Vec<Point> = raw_points
                     .iter()
                     .map(|&(x, y)| Point::new(x, y))
@@ -54,9 +58,9 @@ async fn main() {
                     current = chaikin(current);
                     etaps.push(current.clone());
                 }
-
                 steps = 0;
                 begindraw = true;
+                is_line = false;
             } else if raw_points.len() == 2 {
                 is_line = true;
             } else {
@@ -67,8 +71,8 @@ async fn main() {
         if is_line {
             let (x1, y1) = raw_points[0];
             let (x2, y2) = raw_points[1];
-            draw_line(x1, y1, x2, y2, 2.0, RED);
-            is_line = false;
+            draw_line(x1, y1, x2, y2, 2.0, BLUE);
+           // is_line = false;
         }
 
         if is_err {
