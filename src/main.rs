@@ -8,9 +8,6 @@ async fn main() {
     let mut current_step = 0;   
     let mut entered = false;
     let mut less_than_one_point=false;
-    // let mut index=0;
-    // let mut grabbed_point: Option<usize> = None;
-    // let mut grab = false;
     loop {
         clear_background(BLACK);
         draw_text("-> Click Enter to start chaikin",20.0,20.0,20.0,GREEN);
@@ -24,9 +21,6 @@ async fn main() {
                 points.push((mx, my));
             }
         }
-
-        
-
         for &(x, y) in &points {
             draw_circle(x, y, 3.0, GRAY);
             draw_circle(x, y, 1.0, BLACK);
@@ -57,23 +51,7 @@ async fn main() {
         if less_than_one_point{
             draw_text("please click on the screen to draw a point first",20.0,screen_height()-20.0,20.0,RED);
         }
-        if entered && !steps.is_empty(){
-            // if is_mouse_button_down(MouseButton::Left){
-            //     for point in &points{
-            //         if mouse_position().0 >= point.0-10.0 &&
-            //         mouse_position().0 >= point.0+10.0 &&
-            //         mouse_position().1 >= point.1-10.0 &&
-            //         mouse_position().1 >= point.1+10.0 {
-            //             grab=true;
-            //         }
-            //         if grab{
-            //             steps[index]=(mouse_position().0,mouse_position().1);
-            //         } else {
-            //             index+=1;
-            //         }
-
-            //     }
-            //   }  
+        if entered && !steps.is_empty(){  
                 if get_time() - last_time > 0.5{
                     current_step+=1;
                     if current_step >= steps.len() {
@@ -89,7 +67,6 @@ async fn main() {
                 }
                 let text =format!("step {} ", current_step+1);
                 draw_text(&text,screen_width()-60.0,screen_height()-20.0,20.0, RED);
-              
             
         }
         if is_key_pressed(KeyCode::Delete){
@@ -99,7 +76,6 @@ async fn main() {
             current_step = 0;
 
         }
-
         next_frame().await;
     }
 }
