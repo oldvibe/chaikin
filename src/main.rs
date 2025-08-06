@@ -8,7 +8,8 @@ async fn main() {
     let mut current_step = 0;   
     let mut entered = false;
     let mut less_than_one_point=false;
-    // let mut grabbed_point :<Option<usize>> = None;
+    // let mut index=0;
+    // let mut grabbed_point: Option<usize> = None;
     // let mut grab = false;
     loop {
         clear_background(BLACK);
@@ -19,15 +20,11 @@ async fn main() {
         draw_text("-> to draw new points click on delete",20.0,100.0,20.0,GREEN);
         if !entered{
             if is_mouse_button_pressed(MouseButton::Left) {
-            //     for point in points{
-            //         if point.0 == mouse_position().0 && point.1 ==mouse_position().1{
-            //             grab=true;
-            //         }
-            //     }
                 let (mx, my) = mouse_position();
                 points.push((mx, my));
             }
         }
+
         
 
         for &(x, y) in &points {
@@ -38,7 +35,7 @@ async fn main() {
             break;
         }
         if is_key_pressed(KeyCode::Enter) {
-            if points.len()>0{
+            if points.len()>1{
                 entered = true;
                 steps.clear();
                 let mut points_algo =points.clone();
@@ -53,7 +50,7 @@ async fn main() {
                 
             }
         }
-        if points.len()>0{
+        if points.len()>1{
             less_than_one_point=false;
 
         }
@@ -61,6 +58,22 @@ async fn main() {
             draw_text("please click on the screen to draw a point first",20.0,screen_height()-20.0,20.0,RED);
         }
         if entered && !steps.is_empty(){
+            // if is_mouse_button_down(MouseButton::Left){
+            //     for point in &points{
+            //         if mouse_position().0 >= point.0-10.0 &&
+            //         mouse_position().0 >= point.0+10.0 &&
+            //         mouse_position().1 >= point.1-10.0 &&
+            //         mouse_position().1 >= point.1+10.0 {
+            //             grab=true;
+            //         }
+            //         if grab{
+            //             steps[index]=(mouse_position().0,mouse_position().1);
+            //         } else {
+            //             index+=1;
+            //         }
+
+            //     }
+            //   }  
                 if get_time() - last_time > 0.5{
                     current_step+=1;
                     if current_step >= steps.len() {
@@ -74,7 +87,9 @@ async fn main() {
                     let (x2, y2) = step[i + 1];
                     draw_line(x1,y1,x2,y2,1.0, RED);
                 }
-                
+                let text =format!("step {} ", current_step+1);
+                draw_text(&text,screen_width()-60.0,screen_height()-20.0,20.0, RED);
+              
             
         }
         if is_key_pressed(KeyCode::Delete){
